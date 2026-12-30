@@ -48,7 +48,7 @@ docker compose --env-file web/.env.compose up --build -d
 docker compose --env-file web/.env.compose ps -a
 ```
 
-Mở [LearnSkillz](http://127.0.0.1:3000). Nếu trang chưa sẵn sàng, xem
+Mở [LearnSkillz](http://127.0.0.1:3000). Đường dẫn [kiểm tra dịch vụ](http://127.0.0.1:3000/api/health) trả HTTP 200 khi ứng dụng đọc được bảng mục tiêu trên PostgreSQL và HTTP 503 khi chưa sẵn sàng. Thao tác này không tạo phiên khách. Nếu trang chưa sẵn sàng, xem
 `docker compose --env-file web/.env.compose logs setup web`.
 
 | Dịch vụ | Điều kiện sẵn sàng |
@@ -89,8 +89,27 @@ docker compose --env-file web/.env.compose exec -T db \
 
 ## Kiểm thử trên Linux
 
-[Workflow](../.github/workflows/web.yml) chạy kiểm tra kiểu, Vitest, build và Playwright
-trên Ubuntu với PostgreSQL 18. Khi chạy cục bộ, đặt `PRACTICE_TEST_DATABASE_URL` trỏ
-tới một cơ sở dữ liệu thử nghiệm có quyền tạo schema để chạy cả kiểm thử tích hợp.
-[Playwright](https://playwright.dev/docs/intro#system-requirements) hỗ trợ trực tiếp
-Ubuntu và Debian. Trên Nobara có thể chạy phần kiểm thử trình duyệt ở CI.
+[Workflow](../.github/workflows/web.yml) chạy Prettier, svelte-check, TypeScript, Vitest, build và Playwright trên Ubuntu với PostgreSQL 18. Các bài kiểm thử trình duyệt khởi động bản Node ở `127.0.0.1:4173` và dùng một schema mới với dữ liệu mẫu riêng. Khi tiến trình kết thúc bình thường, schema được dọn tự động.
+
+| Từ thư mục gốc | Tác dụng |
+| --- | --- |
+| `make check` | Kiểm tra định dạng và kiểu. |
+| `make test` | Chạy Vitest. Các ca cần PostgreSQL sẽ bỏ qua nếu thiếu `PRACTICE_TEST_DATABASE_URL`. |
+| `make test-db` | Chạy cả kiểm thử tích hợp bằng kết nối thử nghiệm hoặc socket riêng trên Linux x64. |
+| `make build` | Tạo bản chạy Node.js trong `web/build`. |
+| `make e2e` | Kiểm tra bản vừa build với Chromium. |
+| `make verify` | Chạy tuần tự kiểm tra kiểu, kiểm thử đầy đủ, build và kiểm thử Chromium. |
+
+Với cơ sở dữ liệu ngoài, xuất `PRACTICE_TEST_DATABASE_URL` trỏ đến một DB thử nghiệm có quyền tạo schema, tách khỏi `DATABASE_URL`. Bộ kiểm thử trình duyệt bỏ qua cấu hình OIDC thật.
+
+Để thử cả ba engine trình duyệt như CI, chạy trên máy có [thư viện hệ thống phù hợp](https://playwright.dev/docs/intro#system-requirements). Trên các bản phân phối khác Ubuntu hoặc Debian, WebKit có thể yêu cầu phiên bản thư viện riêng.
+
+```bash
+cd web
+pnpm exec playwright install chromium firefox webkit
+pnpm build
+pnpm db:start
+pnpm test:e2e
+pnpm exec playwright test --browser=firefox
+pnpm exec playwright test --browser=webkit
+```
