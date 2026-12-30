@@ -1,0 +1,7 @@
+pnpm-lock.yaml
+.local
+build
+.svelte-kit
+node_modules
+test-results
+playwright-report

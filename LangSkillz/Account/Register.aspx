@@ -7,7 +7,7 @@
         <p class="text-danger">
             <asp:Literal runat="server" ID="ErrorMessage" />
         </p>
-        <h4>Create a new LangSkillz account</h4>
+        <h4>Create a new LearnSkillz account</h4>
         <hr />
         <asp:ValidationSummary runat="server" CssClass="text-danger" />
         <asp:PlaceHolder runat="server" ID="PlaceHolder1" Visible="false">

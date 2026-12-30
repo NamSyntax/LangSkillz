@@ -33,7 +33,7 @@
                 </div>
                 <br /><br />
                 <div class="row">
-                  <div class="col-md-4 text-end" style="font-weight:bold">Your role in LangSkillz:</div>
+                  <div class="col-md-4 text-end" style="font-weight:bold">Your LearnSkillz role</div>
                   <div class="col-md-8"><asp:Label ID="lbl_role" runat="server" Text="N/A" /></div>
                 </div>
                 <br /><br />

@@ -1,0 +1,9 @@
+.svelte-kit/
+build/
+.local/
+.env
+.env.*
+!.env.example
+playwright-report/
+test-results/
+coverage/

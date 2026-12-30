@@ -1,4 +1,4 @@
-﻿<%@ Page Title="LangSkillz's Courses" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="ViewCourses.aspx.cs" Inherits="LangSkillz.Students.ViewCourses" %>
+﻿<%@ Page Title="Courses" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="ViewCourses.aspx.cs" Inherits="LangSkillz.Students.ViewCourses" %>
 
 <%@ Register Assembly="DevExpress.Web.v22.2, Version=22.2.5.0, Culture=neutral, PublicKeyToken=b88d1754d700e49a" Namespace="DevExpress.Web" TagPrefix="dx" %>
 
@@ -9,7 +9,7 @@
 <asp:Content ID="Content1" ContentPlaceHolderID="MainContent" runat="server">
 
     <br /><br /><br />
-    <h3> List of LangSkillz's Courses</h3>
+    <h3>LearnSkillz courses</h3>
     <hr /> <br />
     <dx:ASPxCardView ID="ASPxCardView1" width="100%" runat="server">
         <Columns>

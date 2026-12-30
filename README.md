@@ -1,25 +1,20 @@
-# LangSkillz - Nền Tảng Học Trực Tuyến
+# LearnSkillz
 
-LangSkillz là một nền tảng e-learning trực tuyến được xây dựng để giúp học viên cải thiện và nâng cao kỹ năng ngôn ngữ của mình.
+LearnSkillz là dự án học trực tuyến phát triển từ đồ án LangSkillz. Hướng đi mới là luyện tập đa môn, giúp người học hiểu nguyên nhân sai và tự kiểm tra lại bằng bài mới.
 
-## Công nghệ sử dụng
-- **Nền tảng/Framework:** ASP.NET Web Forms (C#)
-- **Cơ sở dữ liệu:** Microsoft SQL Server
+## Đề xuất v2
 
-## Hướng dẫn chạy dự án
-1. **Khởi tạo Database:** 
-   Mở SQL Server Management Studio (SSMS), mở và chạy file script `Database_LangSkillz_Script.sql` nằm ở thư mục gốc để tự động tạo cơ sở dữ liệu cho dự án.
-   
-2. **Mở dự án:**
-   Mở file solution `LangSkillz.sln` bằng phần mềm **Visual Studio**.
+- [Định hướng sản phẩm và lộ trình thử nghiệm](docs/huong-di-v2.md)
+- [Kiến trúc TypeScript, SvelteKit và PostgreSQL](docs/kien-truc-v2.md)
+- [Bài mẫu kết hợp Toán và tiếng Anh](docs/vi-du/bai-giam-gia.json) dành cho người biên soạn, có đáp án.
 
-3. **Cấu hình kết nối:**
-   Kiểm tra và cập nhật lại chuỗi kết nối (Connection String) trong file `Web.config` để đảm bảo hệ thống trỏ đúng đến database vừa tạo trên máy của bạn.
+Đây là thiết kế đề xuất. Mã ứng dụng hiện có vẫn là ASP.NET Web Forms, C#, .NET Framework 4.8.1, DevExpress Web 22.2.5 và SQL Server.
 
-4. **Khởi chạy:**
-   Nhấn **F5** hoặc nút **Start** trên Visual Studio để chạy trang web.
+## Chạy phiên bản Web Forms trên Windows
 
-## Cấu trúc thư mục sơ bộ
-- **`/LangSkillz/`**: Chứa toàn bộ mã nguồn của trang web.
-- **`Database_LangSkillz_Script.sql`**: Chứa kịch bản khởi tạo Data.
-- **`.gitignore`**: Đã được cấu hình chuẩn cho dự án sơ bộ Visual Studio.
+1. Cài Visual Studio với bộ công cụ phát triển web, .NET Framework 4.8.1 và các thư viện DevExpress tương ứng.
+2. Kiểm tra đường dẫn tệp dữ liệu trong `Database_LangSkillz_Script.sql` trước khi chạy bằng SQL Server Management Studio trên môi trường thử nghiệm. Script tạo cấu trúc cơ sở dữ liệu, chưa có nội dung khóa học mẫu.
+3. Mở `LearnSkillz.sln`, khôi phục các gói NuGet và kiểm tra kết nối `LangSkillzConnectionString` trong `LangSkillz/Web.config`.
+4. Kiểm tra vai trò `Students` và `Instructors` trong Membership trước khi thử đăng ký. Chạy bằng IIS Express từ Visual Studio.
+
+Thư mục `LangSkillz/`, namespace C#, tên assembly nội bộ, DataSet và catalog SQL Server vẫn giữ tên gốc để tương thích với mã và dữ liệu cũ. Solution và project hiển thị tên **LearnSkillz**.

@@ -622,7 +622,7 @@
   </ItemGroup>
   <ItemGroup>
     <Folder Include="App_Data\" />
-    <Folder Include="Image\" />
+    <Content Include="Image\learnskillz.svg" />
   </ItemGroup>
   <ItemGroup>
     <None Include="packages.config" />

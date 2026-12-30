@@ -6,13 +6,13 @@
 <head runat="server">
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title><%: Page.Title %> | LangSkillz</title>
+    <title><%: Page.Title %> | LearnSkillz</title>
 
     <asp:PlaceHolder runat="server">
         <%: Scripts.Render("~/bundles/modernizr") %>
     </asp:PlaceHolder>
     <webopt:bundlereference runat="server" path="~/Content/css" />
-    <link href="/Image/LangSkillz_LIGHT.png" rel="shortcut icon" type="image/x-icon" />
+    <link runat="server" href="~/Image/learnskillz.svg" rel="icon" type="image/svg+xml" />
 
 </head>
 <body>
@@ -39,9 +39,8 @@
         <nav style="position: fixed;top: 0; width: 100%; z-index: 9999;" class="navbar navbar-expand-sm navbar-toggleable-sm navbar-dark bg-success">
             <div class="container">
                 <a class="navbar-brand" runat="server" href="~/">
-                    <div style="height:47px; width: 100%; text-align:center" >
-                        <img src="/Image/LangSkillz_LIGHT.png" alt="LangSkillz Logo" style="width: auto; max-height: 100%; display: inline-block;">
-                    </div>
+                    <img runat="server" src="~/Image/learnskillz.svg" alt="" width="34" height="34" class="me-1" />
+                    <strong>LearnSkillz</strong>
                 </a>
                 <button type="button" class="navbar-toggler" data-bs-toggle="collapse" data-bs-target=".navbar-collapse" title="Toggle navigation" aria-controls="navbarSupportedContent"
                     aria-expanded="false" aria-label="Toggle navigation">
@@ -107,7 +106,7 @@
             <hr />
             <footer>
                 <p>
-                    &copy; <%: DateTime.Now.Year %> - LangSkillz <br>
+                    &copy; <%: DateTime.Now.Year %> - LearnSkillz <br>
                     Author: VHNam1507 - Vũ Hoàng Nam
                 </p>
                 

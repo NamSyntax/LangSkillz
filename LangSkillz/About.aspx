@@ -1,14 +1,11 @@
 ﻿<%@ Page Title="About" Language="C#" MasterPageFile="~/Site.Master" AutoEventWireup="true" CodeBehind="About.aspx.cs" Inherits="LangSkillz.About" %>
 
 <asp:Content ID="BodyContent" ContentPlaceHolderID="MainContent" runat="server">
-     <br /> <br /><br />
-    <main aria-labelledby="title">
-        <h2 id="title">Something about LangSkillz</h2>
-        <div style="height: 350px; width: 100%; text-align:center " >
-           <img src="Image/LangSkillz_Logo_trans.png" alt="LangSkillz Logo" style="width: auto; max-height: 100%; display: inline-block;">
-        </div>
-        <br />
-        <h3>Your application description page.</h3>
-        <p>Use this area to provide additional information.</p>
+    <main class="pt-5 mt-4" aria-labelledby="title">
+        <h1 id="title">About LearnSkillz</h1>
+        <p class="lead">LearnSkillz started as a university project for language learners.</p>
+        <p>Students can join courses, read lessons and check their answers.
+            Instructors can create lessons and write questions for their own courses.</p>
+        <p>Our next goal is to help learners practice across subjects and revisit the questions they found difficult.</p>
     </main>
 </asp:Content>

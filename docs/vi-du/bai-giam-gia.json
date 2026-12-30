@@ -1,0 +1,103 @@
+{
+  "schema_version": 1,
+  "lesson_key": "read-discounts",
+  "scenario_key": "shop-price-drop",
+  "scenario_revision": 1,
+  "title": "Giảm bao nhiêu, còn bao nhiêu?",
+  "locale": "vi",
+  "skills": [
+    { "id": "en.by-to", "subject": "Tiếng Anh", "goal": "Phân biệt mức thay đổi với giá trị cuối khi đọc by và to." },
+    { "id": "math.remaining", "subject": "Toán", "goal": "Tính giá trị còn lại sau khi giảm theo phần trăm." },
+    { "id": "apply.discount", "subject": "Vận dụng", "goal": "Đọc thông báo giảm giá bằng tiếng Anh và tính số tiền cần trả.", "requires": ["en.by-to", "math.remaining"] }
+  ],
+  "items": [
+    {
+      "key": "jacket",
+      "revision": 1,
+      "purpose": "entry",
+      "skill": "apply.discount",
+      "kind": "choice",
+      "select": "one",
+      "prompt": "The price of a jacket fell by 20% from $150. Giá mới của chiếc áo là bao nhiêu?",
+      "options": [
+        { "id": "j1", "label": "$30" },
+        { "id": "j2", "label": "$120" },
+        { "id": "j3", "label": "$130" },
+        { "id": "j4", "label": "$180" }
+      ],
+      "solution": {
+        "accepted_ids": ["j2"],
+        "explanation": "Giá giảm 20% nên còn 80% giá gốc. 150 × 0,8 = 120 USD.",
+        "feedback": {
+          "j1": "30 USD là số tiền được giảm. Đề hỏi số tiền phải trả.",
+          "j3": "20% là tỉ lệ tính trên giá gốc. Số tiền được giảm là 150 × 0,2 = 30 USD.",
+          "j4": "Fell diễn tả giá đi xuống. Giá mới phải thấp hơn 150 USD."
+        }
+      }
+    },
+    {
+      "key": "by",
+      "revision": 1,
+      "purpose": "probe",
+      "skill": "en.by-to",
+      "kind": "choice",
+      "select": "one",
+      "prompt": "Trong câu về chiếc áo, “fell by 20%” nghĩa là gì?",
+      "options": [
+        { "id": "b1", "label": "Giá còn 20% giá gốc" },
+        { "id": "b2", "label": "Giá giảm 20% so với giá gốc" },
+        { "id": "b3", "label": "Giá giảm 20 USD" }
+      ],
+      "solution": {
+        "accepted_ids": ["b2"],
+        "explanation": "Fell by 20% chỉ mức giảm. Fell to 20% of the original price mới có nghĩa là còn 20% giá gốc."
+      }
+    },
+    {
+      "key": "remaining",
+      "revision": 1,
+      "purpose": "probe",
+      "skill": "math.remaining",
+      "kind": "integer",
+      "prompt": "Sau khi giảm 20%, giá mới bằng bao nhiêu phần trăm giá gốc?",
+      "unit": "%",
+      "solution": {
+        "value": 80,
+        "explanation": "Coi giá gốc là 100%. Sau khi bớt 20%, ta còn 80%."
+      }
+    },
+    {
+      "key": "bag",
+      "revision": 1,
+      "purpose": "retry",
+      "skill": "apply.discount",
+      "kind": "integer",
+      "prompt": "A bag was $80. Its price fell by 25%. Bạn cần trả bao nhiêu đô la?",
+      "unit": "USD",
+      "solution": {
+        "value": 60,
+        "explanation": "Giá mới bằng 75% của 80 USD, tức 60 USD."
+      }
+    },
+    {
+      "key": "pass",
+      "revision": 1,
+      "purpose": "review",
+      "skill": "apply.discount",
+      "kind": "integer",
+      "prompt": "The price of a monthly pass dropped by 15% from $60. Thẻ tháng bây giờ giá bao nhiêu đô la?",
+      "unit": "USD",
+      "solution": {
+        "value": 51,
+        "explanation": "Mức giảm là 9 USD. Lấy 60 trừ 9 được 51 USD."
+      }
+    }
+  ],
+  "flow": {
+    "start": "jacket",
+    "if_incorrect": { "ask": "by", "if_correct_ask": "remaining" },
+    "explain_entry": { "on_correct": "immediate", "on_incorrect": "after_probes_or_skip", "allow_skip_probes": true },
+    "after_explanation": "bag",
+    "review": { "from": "first_entry_submission", "after_days": 7, "reserved_item": "pass" }
+  }
+}
