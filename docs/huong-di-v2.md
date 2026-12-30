@@ -1,5 +1,7 @@
 # LearnSkillz · Học đa môn qua từng lần sửa sai
 
+> Đây là tài liệu thiết kế ban đầu. Xem [bản v2 đã triển khai](../README.md) và [cách chạy trên Linux](trien-khai.md) để đối chiếu chức năng, lệnh chạy và giới hạn hiện tại.
+
 **Đề xuất sản phẩm**
 
 [Kiến trúc và chuyển dữ liệu](kien-truc-v2.md) · [Bài mẫu cho người biên soạn](vi-du/bai-giam-gia.json)
@@ -10,7 +12,7 @@
 
 **Quyết định kỹ thuật** — Xây v2 theo từng luồng hoàn chỉnh với TypeScript, SvelteKit và PostgreSQL. Giữ mã Web Forms trong [LangSkillz/](../LangSkillz/) để đối chiếu. Chỉ đầu tư công cụ nhập dữ liệu sau khi tìm thấy dữ liệu thật cần giữ.
 
-**Giả định để ra quyết định** — Một người phát triển, ưu tiên trình duyệt trên điện thoại và máy tính. Nhóm thử đầu tiên là sinh viên Việt Nam đang học các môn có tài liệu tiếng Anh. Chưa có bằng chứng về nhu cầu trả tiền, số người dùng cũ hay yêu cầu vận hành liên tục. Xem [so sánh công nghệ và điều kiện chọn .NET](kien-truc-v2.md#chon-cong-nghe).
+**Giả định để ra quyết định** — Một người phát triển, ưu tiên trình duyệt trên điện thoại và máy tính. Nhóm thử đầu tiên là sinh viên Việt Nam đang học các môn có tài liệu tiếng Anh. Chưa có bằng chứng về nhu cầu trả tiền, số người dùng cũ hay yêu cầu vận hành liên tục. Xem [so sánh công nghệ và điều kiện chọn .NET](kien-truc-v2.md#2-chọn-công-nghệ).
 
 ## 1. Bắt đầu bằng một lỗi mà hai môn cùng giải thích được
 

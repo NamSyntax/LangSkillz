@@ -1,5 +1,7 @@
 # LearnSkillz · Kiến trúc và kế hoạch chuyển đổi
 
+> Đây là tài liệu thiết kế ban đầu. Xem [bản v2 đã triển khai](../README.md) và [cách chạy trên Linux](trien-khai.md) để đối chiếu chức năng, lệnh chạy và giới hạn hiện tại.
+
 [Bản định hướng](huong-di-v2.md) · [Tình huống kiểm thử](vi-du/bai-giam-gia.json)
 
 **Đề xuất** — Xây một web app mới trong cùng kho mã, chia mã theo nghiệp vụ và triển khai một ứng dụng SvelteKit cùng một cơ sở dữ liệu PostgreSQL. Giữ mã cũ làm mốc tham chiếu. Đưa trọn một bài học qua cả giao diện, API và cơ sở dữ liệu trước khi đầu tư thêm vào hạ tầng.

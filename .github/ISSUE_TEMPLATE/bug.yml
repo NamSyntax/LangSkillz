@@ -1,0 +1,31 @@
+name: Báo lỗi
+description: Gửi lỗi ứng dụng hoặc câu hỏi có đáp án chưa chính xác
+body:
+  - type: markdown
+    attributes:
+      value: "Vui lòng ẩn tên, email, cookie, mật khẩu và thông tin riêng trên ảnh chụp."
+  - type: input
+    id: location
+    attributes:
+      label: Màn hình hoặc bài học
+      placeholder: Hôm nay → Giảm bao nhiêu, còn bao nhiêu?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Bạn đã làm gì và thấy điều gì?
+      description: Ghi các bước theo thứ tự. Với lỗi nội dung, nêu câu hỏi và phương án bạn đã chọn.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Kết quả bạn mong đợi
+      description: Nếu đề xuất sửa đáp án, bạn có thể thêm phép tính hoặc nguồn tham khảo.
+    validations:
+      required: true
+  - type: input
+    id: platform
+    attributes:
+      label: Thiết bị, trình duyệt và phiên bản LearnSkillz
