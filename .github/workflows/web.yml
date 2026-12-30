@@ -1,0 +1,54 @@
+name: LearnSkillz Linux
+
+on:
+  push:
+    branches: ['**']
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  web:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    services:
+      postgres:
+        image: postgres:18
+        env:
+          POSTGRES_USER: learnskillz
+          POSTGRES_PASSWORD: ci-only
+          POSTGRES_DB: learnskillz
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U learnskillz -d learnskillz"
+          --health-interval 3s --health-timeout 5s --health-retries 25
+    env:
+      DATABASE_URL: postgresql://learnskillz:ci-only@127.0.0.1:5432/learnskillz
+      PRACTICE_TEST_DATABASE_URL: postgresql://learnskillz:ci-only@127.0.0.1:5432/learnskillz_test
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 26
+      - run: npm install -g pnpm@11.25.0
+      - run: pnpm install --frozen-lockfile
+      - name: Prepare isolated databases
+        run: |
+          psql "$DATABASE_URL" -v ON_ERROR_STOP=1 -c 'CREATE DATABASE learnskillz_test'
+          pnpm db:migrate
+          pnpm db:seed
+      - run: pnpm exec prettier --check .
+      - run: pnpm check
+      - run: pnpm test
+      - run: pnpm build
+      - run: pnpm exec playwright install --with-deps chromium firefox webkit
+      - run: pnpm test:e2e
+      - run: pnpm exec playwright test --browser=firefox
+      - run: pnpm exec playwright test --browser=webkit

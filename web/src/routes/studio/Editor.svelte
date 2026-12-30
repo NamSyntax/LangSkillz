@@ -1,6 +1,14 @@
 <script lang="ts">
-  import { untrack } from 'svelte';
-  import { CodeXml, Eye, FileUp, ListChecks, Pencil, Plus, Save, Send, X } from '@lucide/svelte';
+  import { onMount, untrack } from 'svelte';
+  import CodeXml from '@lucide/svelte/icons/code-xml';
+  import Eye from '@lucide/svelte/icons/eye';
+  import FileUp from '@lucide/svelte/icons/file-up';
+  import ListChecks from '@lucide/svelte/icons/list-checks';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import Plus from '@lucide/svelte/icons/plus';
+  import Save from '@lucide/svelte/icons/save';
+  import Send from '@lucide/svelte/icons/send';
+  import X from '@lucide/svelte/icons/x';
   import type { Scenario, ChoiceItem, Item } from '../../lib/server/content/schema';
 
   let {
@@ -18,6 +26,12 @@
     invalidSource?: string;
     preview: boolean;
   } = $props();
+
+  // The visual controls serialize into one JSON field. Do not accept edits before hydration.
+  let ready = $state(false);
+  onMount(() => {
+    ready = true;
+  });
 
   let content = $state<Scenario>(untrack(() => structuredClone(initial)));
   let mode = $state<'form' | 'json' | 'preview'>(
@@ -111,7 +125,8 @@
   }
 </script>
 
-<form method="POST" class="panel">
+<noscript><p>Vui lòng bật JavaScript để sử dụng biểu mẫu soạn bài.</p></noscript>
+<form method="POST" class="panel" inert={!ready}>
   <input type="hidden" name="token" value={token} />
   <header>
     <div>

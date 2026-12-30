@@ -1,20 +1,10 @@
 {
   "extends": "$app/tsconfig",
-  "include": [
-    "src",
-    "tests",
-    "scripts/*.ts",
-    "*.ts"
-  ],
-  "exclude": [
-    "src/service-worker"
-  ],
+  "include": ["src", "tests", "e2e", "scripts/*.ts", "*.ts"],
+  "exclude": ["src/service-worker"],
   "compilerOptions": {
     "strict": true,
-    "types": [
-      "node",
-      "$app/types"
-    ]
+    "types": ["node", "$app/types"]
   },
   "contentMappers": [
     {

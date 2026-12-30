@@ -1,5 +1,7 @@
 <script lang="ts">
-  import { ArrowUpRight, Layers3, Clock3 } from '@lucide/svelte';
+  import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right';
+  import Layers3 from '@lucide/svelte/icons/layers';
+  import Clock3 from '@lucide/svelte/icons/clock-3';
   import type { Course } from '../contracts';
   import { done } from '../study';
   import Cover from './Cover.svelte';

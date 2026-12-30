@@ -1,8 +1,13 @@
 <script lang="ts">
   import type { PageProps } from './$types';
-  import { ChevronDown, CircleX, CircleCheck, ArrowRight } from '@lucide/svelte';
+  import ChevronDown from '@lucide/svelte/icons/chevron-down';
+  import CircleX from '@lucide/svelte/icons/circle-x';
+  import CircleCheck from '@lucide/svelte/icons/circle-check';
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import CalendarDays from '@lucide/svelte/icons/calendar-days';
+  import BadgeCheck from '@lucide/svelte/icons/badge-check';
   import Companion from '../../lib/ui/Companion.svelte';
-  import { dateLabel, lessonUrl } from '../../lib/study';
+  import { dateLabel, due, lessonUrl } from '../../lib/study';
   let { data }: PageProps = $props();
   let selected = $state('');
   let courses = $derived(
@@ -47,6 +52,22 @@
           <span class="tag">{m.lesson?.title}</span><span class="muted">{dateLabel(m.at)}</span>
         </span>
         <span class="between question">{m.prompt} <ChevronDown size={19} /></span>
+        <span class="journey">
+          {#if m.recovery}
+            <span class="solved">
+              <BadgeCheck size={17} />
+              {m.recovery === 'review' ? 'Tự giải đúng khi ôn' : 'Đã làm đúng câu thử lại'}
+            </span>
+          {/if}
+          {#if m.lesson?.progress?.dueAt}
+            <span>
+              <CalendarDays size={16} />
+              {due(m.lesson, data.now)
+                ? 'Đến hạn ôn'
+                : 'Ôn ngày ' + dateLabel(m.lesson.progress.dueAt)}
+            </span>
+          {/if}
+        </span>
       </summary>
       <div class="solution">
         <p><CircleX color="#e46466" size={19} /> Bạn đã chọn <b>{m.given}</b></p>
@@ -57,7 +78,11 @@
             Lời giải sẽ mở lại sau khi bạn hoàn thành lượt học đang diễn ra.
           </p>{/if}
         {#if m.lesson}<a class="link" href={lessonUrl(m.lesson, data.now)}>
-            {m.lesson.progress?.inProgress ? 'Tiếp tục học' : 'Luyện thêm'}
+            {due(m.lesson, data.now)
+              ? 'Ôn tập ngay'
+              : m.lesson.progress?.inProgress
+                ? 'Tiếp tục học'
+                : 'Luyện thêm'}
             <ArrowRight size={16} />
           </a>{/if}
       </div>
@@ -94,6 +119,25 @@
   }
   details[open] .question :global(svg) {
     transform: rotate(180deg);
+  }
+  .journey,
+  .journey > span {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+  .journey {
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    color: var(--sub);
+    font-size: 13px;
+    font-weight: 500;
+  }
+  .journey > span {
+    padding-top: 12px;
+  }
+  .solved {
+    color: #087452;
   }
   .solution {
     border-top: 1px solid var(--edge);

@@ -80,7 +80,9 @@ export const auth = betterAuth({
         // A single statement moves all progress atomically before guest deletion.
         // Steps and attempts remain attached to their original runs.
         await pool.query(
-          `WITH memberships AS (
+          `WITH goals AS (
+             UPDATE daily_goals SET user_id = $2 WHERE user_id = $1
+           ), memberships AS (
              UPDATE enrollments SET user_id = $2 WHERE user_id = $1
            ), runs AS (
              UPDATE practice_runs SET user_id = $2 WHERE user_id = $1

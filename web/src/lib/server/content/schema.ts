@@ -71,7 +71,7 @@ const flowSchema = z.strictObject({
 });
 
 const distinct = (values: string[]) => new Set(values).size === values.length;
-const normalize = (value: string) => value.normalize('NFC').replace(/\s+/g, ' ').toLowerCase();
+const normalize = (value: string) => value.normalize('NFC').replace(/\s+/g, ' ');
 
 export const scenarioSchema = z
   .strictObject({
@@ -109,7 +109,7 @@ export const scenarioSchema = z
 
     const lookup = new Map(items.map((item) => [item.key, item]));
     if (lookup.size !== items.length) problem(['items'], 'Mỗi câu cần mã riêng.');
-    if (!distinct(items.map((item) => normalize(item.prompt))))
+    if (!distinct(items.map((item) => normalize(item.prompt).toLowerCase())))
       problem(['items'], 'Các câu trong tình huống cần đề khác nhau, kể cả câu ôn.');
     const stages: [string, Item['purpose']][] = [
       [flow.start, 'entry'],

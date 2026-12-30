@@ -1,0 +1,83 @@
+name: learnskillz
+
+services:
+  db:
+    image: docker.io/library/postgres:18
+    environment:
+      POSTGRES_DB: learnskillz
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+    volumes:
+      - pgdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "learnskillz"]
+      interval: 3s
+      timeout: 5s
+      retries: 30
+    restart: unless-stopped
+
+  setup:
+    image: localhost/learnskillz:local
+    pull_policy: never
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DATABASE_URL: postgresql://postgres:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/learnskillz
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}
+    command:
+      - sh
+      - -ec
+      - |
+        node scripts/migrate.ts
+        node scripts/seed.ts
+        node --input-type=module <<'JS'
+        import { Client, escapeLiteral } from 'pg';
+        const db = new Client({connectionString:process.env.DATABASE_URL});
+        await db.connect();
+        try {
+          await db.query('BEGIN');
+          await db.query("SELECT pg_advisory_xact_lock(hashtext('learnskillz:runtime-role'))");
+          const role = await db.query("SELECT 1 FROM pg_roles WHERE rolname='learnskillz_app'");
+          if (!role.rowCount) await db.query('CREATE ROLE learnskillz_app LOGIN');
+          const password = escapeLiteral(process.env.APP_DB_PASSWORD);
+          await db.query('ALTER ROLE learnskillz_app PASSWORD ' + password);
+          await db.query('GRANT USAGE ON SCHEMA public TO learnskillz_app');
+          await db.query('GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO learnskillz_app');
+          await db.query('REVOKE ALL ON schema_migrations FROM learnskillz_app');
+          await db.query('COMMIT');
+        } finally {
+          await db.end();
+        }
+        JS
+
+  web:
+    image: localhost/learnskillz:local
+    build:
+      context: .
+      dockerfile: web/Dockerfile
+    depends_on:
+      setup:
+        condition: service_completed_successfully
+    environment:
+      DATABASE_URL: postgresql://learnskillz_app:${APP_DB_PASSWORD:?Set APP_DB_PASSWORD}@db:5432/learnskillz
+      ORIGIN: ${ORIGIN:-http://127.0.0.1:3000}
+      BETTER_AUTH_SECRET: ${BETTER_AUTH_SECRET:?Set BETTER_AUTH_SECRET}
+      OIDC_ISSUER: ${OIDC_ISSUER:-}
+      OIDC_CLIENT_ID: ${OIDC_CLIENT_ID:-}
+      OIDC_CLIENT_SECRET: ${OIDC_CLIENT_SECRET:-}
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:3000/api/health').then(r => process.exit(r.ok ? 0 : 1))"
+      interval: 30s
+      timeout: 8s
+      start_period: 10s
+      retries: 3
+    ports:
+      - "127.0.0.1:3000:3000"
+    restart: unless-stopped
+
+volumes:
+  pgdata:

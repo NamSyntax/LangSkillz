@@ -1,5 +1,9 @@
 <script lang="ts">
-  import { ArrowLeft, ArrowRight, BookOpen, CheckCircle2, Plus } from '@lucide/svelte';
+  import ArrowLeft from '@lucide/svelte/icons/arrow-left';
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import BookOpen from '@lucide/svelte/icons/book-open';
+  import CheckCircle2 from '@lucide/svelte/icons/circle-check';
+  import Plus from '@lucide/svelte/icons/plus';
   import type { PageProps } from './$types';
   import Companion from '../../lib/ui/Companion.svelte';
   import Editor from './Editor.svelte';

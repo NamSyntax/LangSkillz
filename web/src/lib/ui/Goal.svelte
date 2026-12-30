@@ -1,38 +1,84 @@
 <script lang="ts">
+  import { enhance, type SubmitFunction } from '$app/forms';
   import { onMount } from 'svelte';
-  import { Pencil, Check, Target, X } from '@lucide/svelte';
+  import Pencil from '@lucide/svelte/icons/pencil';
+  import Check from '@lucide/svelte/icons/check';
+  import Target from '@lucide/svelte/icons/target';
+  import X from '@lucide/svelte/icons/x';
   import type { calendar as week } from '../study';
-  let { calendar, userId }: { calendar: ReturnType<typeof week>; userId: string } = $props();
-  let goal = $state(5);
+  let {
+    calendar,
+    goal,
+    choices,
+    message
+  }: {
+    calendar: ReturnType<typeof week>;
+    goal: number;
+    choices: number[];
+    message?: string;
+  } = $props();
   let dialog: HTMLDialogElement;
-  let selected = $state(5);
-  const choices = [3, 5, 10, 15, 20];
+  let selected = $derived(goal);
+  let ready = $state(false);
+  let saving = $state(false);
+  let warning = $state('');
+
   onMount(() => {
-    const saved = Number(localStorage.getItem('goal:' + userId));
-    if (choices.includes(saved)) goal = saved;
+    ready = true;
   });
-  function save() {
-    goal = selected;
-    localStorage.setItem('goal:' + userId, String(goal));
-    dialog.close();
-  }
+
+  const save: SubmitFunction = ({ cancel }) => {
+    if (saving) return cancel();
+    saving = true;
+    warning = '';
+    return async ({ result, update }) => {
+      try {
+        if (result.type !== 'success') {
+          warning = 'Chưa lưu được mục tiêu. Hãy thử lại.';
+          return;
+        }
+        dialog.close();
+        await update({ reset: false });
+      } finally {
+        saving = false;
+      }
+    };
+  };
 </script>
 
 <section class="panel daily">
   <div class="between">
     <h3>Mục tiêu hôm nay</h3>
-    <button
-      class="edit"
-      aria-label="Đổi mục tiêu"
-      onclick={() => {
-        selected = goal;
-        dialog.showModal();
-      }}
-    >
-      <Pencil size={16} />
-    </button>
+    {#if ready}
+      <button
+        disabled={saving}
+        class="edit"
+        aria-label="Đổi mục tiêu"
+        onclick={() => {
+          selected = goal;
+          warning = '';
+          dialog.showModal();
+        }}
+      >
+        <Pencil size={16} />
+      </button>
+    {:else}
+      <details class="fallback">
+        <summary class="edit" aria-label="Đổi mục tiêu"><Pencil size={16} /></summary>
+        <form class="panel" method="post">
+          <label>
+            Mục tiêu mỗi ngày
+            <select class="field" name="goal">
+              {#each choices as n}<option value={n} selected={n === goal}>{n} câu</option>{/each}
+            </select>
+          </label>
+          <button class="btn">Lưu mục tiêu</button>
+        </form>
+      </details>
+    {/if}
   </div>
-  <div class="metric">
+  {#if message}<p role="alert">{message}</p>{/if}
+  <div class="metric" aria-live="polite">
     <div class="ring">
       <svg viewBox="0 0 80 80" aria-hidden="true">
         <circle cx="40" cy="40" r="34" stroke="#eeecff" fill="none" stroke-width="8" />
@@ -70,25 +116,50 @@
     {/each}
   </div>
 </section>
-<dialog bind:this={dialog}>
-  <div class="between">
-    <h2>Mục tiêu mỗi ngày</h2>
-    <button class="icon" aria-label="Đóng" onclick={() => dialog.close()}><X size={18} /></button>
-  </div>
-  <p class="sub">Bạn muốn trả lời bao nhiêu câu mỗi ngày?</p>
-  <div class="chips">
-    {#each choices as n}<button
-        class="chip"
-        aria-pressed={selected === n}
-        onclick={() => (selected = n)}
-      >
-        {n} câu
-      </button>{/each}
-  </div>
-  <button class="btn" onclick={save}>Lưu mục tiêu</button>
+<dialog bind:this={dialog} aria-label="Mục tiêu mỗi ngày">
+  <form method="post" {@attach enhance(save)}>
+    <input type="hidden" name="goal" value={selected} />
+    <div class="between">
+      <h2>Mục tiêu mỗi ngày</h2>
+      <button type="button" class="icon" aria-label="Đóng" onclick={() => dialog.close()}>
+        <X size={18} />
+      </button>
+    </div>
+    <p class="sub">Bạn muốn trả lời bao nhiêu câu mỗi ngày?</p>
+    <div class="chips">
+      {#each choices as n}<button
+          type="button"
+          class="chip"
+          aria-pressed={selected === n}
+          onclick={() => (selected = n)}
+        >
+          {n} câu
+        </button>{/each}
+    </div>
+    {#if warning}<p class="warning" role="alert">{warning}</p>{/if}
+    <button class="btn" disabled={saving}>{saving ? 'Đang lưu…' : 'Lưu mục tiêu'}</button>
+  </form>
 </dialog>
 
 <style>
+  .fallback {
+    position: relative;
+  }
+  .fallback form {
+    position: absolute;
+    z-index: 1;
+    top: 100%;
+    right: 0;
+    width: 215px;
+    padding: 16px;
+  }
+  .fallback .field {
+    margin: 8px 0 14px;
+  }
+  .warning {
+    margin-bottom: 12px;
+  }
+
   .daily {
     display: flex;
     flex-direction: column;

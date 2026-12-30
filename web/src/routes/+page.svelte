@@ -1,19 +1,17 @@
 <script lang="ts">
-  import {
-    ChevronRight,
-    Play,
-    Clock3,
-    ArrowRight,
-    Sparkles,
-    RefreshCcw,
-    BookOpen
-  } from '@lucide/svelte';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
+  import Play from '@lucide/svelte/icons/play';
+  import Clock3 from '@lucide/svelte/icons/clock-3';
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import Sparkles from '@lucide/svelte/icons/sparkles';
+  import RefreshCcw from '@lucide/svelte/icons/refresh-ccw';
+  import BookOpen from '@lucide/svelte/icons/book-open';
   import type { PageProps } from './$types';
   import { recommendation, due, lessonUrl } from '../lib/study';
   import Scene from '../lib/ui/Scene.svelte';
   import Goal from '../lib/ui/Goal.svelte';
   import CourseCard from '../lib/ui/CourseCard.svelte';
-  let { data }: PageProps = $props();
+  let { data, form }: PageProps = $props();
   let next = $derived(recommendation(data.courses, data.now));
   let p = $derived(next?.lesson.progress);
   let review = $derived(next && due(next.lesson, data.now));
@@ -65,7 +63,12 @@
       <h2>Chưa có bài học</h2>
       <a class="btn" href="/studio">Soạn bài đầu tiên</a>
     </div>{/if}
-  <Goal calendar={data.calendar} userId={data.user.id} />
+  <Goal
+    calendar={data.calendar}
+    goal={data.dailyGoal}
+    choices={data.choices}
+    message={form?.message}
+  />
 </div>
 {#if pending.length}
   <section class="section">

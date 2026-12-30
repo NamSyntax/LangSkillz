@@ -124,12 +124,15 @@ function feedback(content: Scenario, step: Step, first: Step): PracticeState['fe
   const item = itemFor(content, step.key);
   const { correct } = step;
   const skipped = step.answer === 'skip';
-  const given = step.answer !== null && !skipped ? describe(item, step.answer) : undefined;
+  const submission = {
+    given: step.answer !== null && !skipped ? describe(item, step.answer) : undefined,
+    selectedIds: Array.isArray(step.answer) ? step.answer : undefined
+  };
   if (item.purpose === 'entry' && !correct) {
     return {
       correct,
       skipped,
-      given,
+      ...submission,
       explanation: 'Chưa chính xác. Thử trả lời một câu ngắn để tìm chỗ dễ nhầm.'
     };
   }
@@ -148,7 +151,7 @@ function feedback(content: Scenario, step: Step, first: Step): PracticeState['fe
   return {
     correct,
     skipped,
-    given,
+    ...submission,
     answer: describe(item),
     explanation: item.solution.explanation,
     ...(detail ? { detail } : {})

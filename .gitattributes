@@ -1,0 +1,10 @@
+# Retain the archived Web Forms implementation for reference. Count the active v2 application.
+LangSkillz/** linguist-detectable=false
+Database_LangSkillz_Script.sql linguist-detectable=false
+LearnSkillz.sln linguist-detectable=false
+
+*.gif binary
+*.png binary
+*.sh text eol=lf
+*.svelte text eol=lf
+*.ts text eol=lf

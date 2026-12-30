@@ -1,6 +1,11 @@
 <script lang="ts">
   import type { PageProps } from './$types';
-  import { ChevronLeft, Play, Check, Layers, Clock3, ChevronRight } from '@lucide/svelte';
+  import ChevronLeft from '@lucide/svelte/icons/chevron-left';
+  import Play from '@lucide/svelte/icons/play';
+  import Check from '@lucide/svelte/icons/check';
+  import Layers from '@lucide/svelte/icons/layers';
+  import Clock3 from '@lucide/svelte/icons/clock-3';
+  import ChevronRight from '@lucide/svelte/icons/chevron-right';
   import { dateLabel, done, due, lessonUrl, recommendation } from '../../../lib/study';
   import Cover from '../../../lib/ui/Cover.svelte';
   let { data }: PageProps = $props();

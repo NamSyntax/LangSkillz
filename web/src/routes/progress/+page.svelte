@@ -1,12 +1,24 @@
 <script lang="ts">
   import type { PageProps } from './$types';
-  import { Flame, BookCheck, CheckCheck, ArrowRight } from '@lucide/svelte';
+  import Flame from '@lucide/svelte/icons/flame';
+  import BookCheck from '@lucide/svelte/icons/book-check';
+  import CheckCheck from '@lucide/svelte/icons/check-check';
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
   import { done, dateLabel, due, lessonUrl } from '../../lib/study';
   let { data }: PageProps = $props();
   let n = $derived(data.history.reduce((n, a) => n + a.total, 0));
   let correct = $derived(data.history.reduce((n, a) => n + a.correct, 0));
   let completed = $derived(data.courses.reduce((n, c) => n + done(c), 0));
   let peak = $derived(Math.max(1, ...data.calendar.days.map((d) => d.total)));
+  let stats = $derived(data.retention);
+  const percent = new Intl.NumberFormat('vi-VN', { style: 'percent', maximumFractionDigits: 1 });
+  function measures({ mature, returned, independent }: typeof data.retention.all) {
+    return [
+      { label: 'Đã quay lại ôn', value: returned, total: mature, base: 'bài' },
+      { label: 'Tự làm đúng khi ôn', value: independent, total: returned, base: 'bài đã ôn' },
+      { label: 'Tự làm đúng trên tổng số bài', value: independent, total: mature, base: 'bài' }
+    ];
+  }
   let reviews = $derived(
     data.courses
       .flatMap((c) => c.lessons)
@@ -54,6 +66,52 @@
     {/each}
   </div>
 </section>
+{#snippet rates(counts: typeof data.retention.all)}
+  <dl class="rates">
+    {#each measures(counts) as rate}
+      <div>
+        <dt>{rate.label}</dt>
+        <dd>
+          {#if rate.total}
+            <strong>{percent.format(rate.value / rate.total)}</strong>
+            <span>{rate.value} trong {rate.total} {rate.base}</span>
+          {:else}
+            <span>Chưa có bài ôn đúng hạn</span>
+          {/if}
+        </dd>
+      </div>
+    {/each}
+  </dl>
+{/snippet}
+<section class="panel retention" aria-labelledby="review-stats">
+  <h2 id="review-stats">Kết quả sau một tuần</h2>
+  <p class="sub">
+    Bảy ngày sau khi bạn nộp câu đầu, một câu ôn mới sẽ mở. Từ ngày thứ 10, mỗi bài được tính một
+    lần dựa trên kết quả ôn từ ngày 7 đến hết ngày 9. Bạn vẫn có thể ôn muộn hơn.
+  </p>
+  {#if stats.all.mature}
+    {@render rates(stats.all)}
+    {#if stats.initiallyWrong.mature}
+      <details>
+        <summary>Xem riêng {stats.initiallyWrong.mature} bài bạn làm sai câu đầu</summary>
+        {@render rates(stats.initiallyWrong)}
+      </details>
+    {/if}
+    {#if stats.all.unavailable}
+      <p class="sub">Trong tổng số bài có {stats.all.unavailable} bài thiếu câu ôn mới.</p>
+    {/if}
+    <p class="basis">
+      Nộp đáp án hoặc mở lời giải đều tính là quay lại. Để được tính là tự làm đúng, bạn cần trả lời
+      đúng ngay lần đầu mà chưa xem trợ giúp. Nếu bạn chưa quay lại, ứng dụng chưa thể biết bạn còn
+      nhớ bài hay không.
+    </p>
+  {:else if !stats.waiting}
+    <p class="basis">Hãy nộp câu đầu tiên của một bài để bắt đầu theo dõi.</p>
+  {/if}
+  {#if stats.waiting}
+    <p class="basis">{stats.waiting} bài đang chờ hết ngày thứ 9.</p>
+  {/if}
+</section>
 <section class="section">
   <h2 class="section-title">Lịch ôn tập</h2>
   {#each reviews as lesson}
@@ -90,9 +148,50 @@
     margin: 10px 0;
     flex-wrap: wrap;
   }
-  .chart {
+  .chart,
+  .retention {
     padding: 25px;
     margin-top: 22px;
+  }
+  .rates {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 18px;
+    margin: 20px 0 0;
+  }
+  .rates > div {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 5px;
+  }
+  dt {
+    font-weight: 600;
+  }
+  dd {
+    margin: 0;
+  }
+  dd strong {
+    display: block;
+    font: 900 28px/1.25 var(--display);
+    color: #5942c9;
+  }
+  dd span,
+  .basis {
+    color: #58617a;
+    font-size: 13px;
+  }
+  details,
+  .basis {
+    margin-top: 15px;
+  }
+  details {
+    padding-top: 15px;
+    border-top: 1px solid var(--edge);
+  }
+  summary {
+    font-weight: 600;
+    color: #5942c9;
   }
   .plot {
     display: flex;
@@ -144,8 +243,21 @@
     .schedule {
       padding: 16px;
     }
-    .chart {
+    .chart,
+    .retention {
       padding: 18px;
+    }
+    .rates {
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+    .rates > div {
+      flex-direction: row;
+      align-items: center;
+      gap: 16px;
+    }
+    dd {
+      text-align: right;
     }
     .cards {
       grid-template-columns: 1fr;

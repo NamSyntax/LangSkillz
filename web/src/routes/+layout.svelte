@@ -1,21 +1,20 @@
 <script lang="ts">
   import '../app.css';
   import type { LayoutProps } from './$types';
-  import {
-    LayoutGrid,
-    Compass,
-    BookOpen,
-    NotebookPen,
-    ChartNoAxesColumn,
-    SquarePen,
-    Search,
-    Flame,
-    X,
-    Menu,
-    ArrowRight,
-    UserRound,
-    LogIn
-  } from '@lucide/svelte';
+  import LayoutGrid from '@lucide/svelte/icons/layout-grid';
+  import Compass from '@lucide/svelte/icons/compass';
+  import BookOpen from '@lucide/svelte/icons/book-open';
+  import NotebookPen from '@lucide/svelte/icons/notebook-pen';
+  import ChartNoAxesColumn from '@lucide/svelte/icons/chart-no-axes-column';
+  import SquarePen from '@lucide/svelte/icons/square-pen';
+  import Search from '@lucide/svelte/icons/search';
+  import Flame from '@lucide/svelte/icons/flame';
+  import X from '@lucide/svelte/icons/x';
+  import Menu from '@lucide/svelte/icons/menu';
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import UserRound from '@lucide/svelte/icons/user-round';
+  import LogIn from '@lucide/svelte/icons/log-in';
+  import { searchKey } from '../lib/study';
   import Sound from '../lib/ui/Sound.svelte';
   import Companion from '../lib/ui/Companion.svelte';
   let { data, children }: LayoutProps = $props();
@@ -30,13 +29,14 @@
   let menu = $state(false);
   let search = $state<HTMLDialogElement>();
   let query = $state('');
-  let results = $derived(
-    data.courses.filter((c) =>
-      (c.title + ' ' + c.subject + ' ' + c.lessons.map((l) => l.title).join(' '))
-        .toLowerCase()
-        .includes(query.trim().toLowerCase())
-    )
+  let catalog = $derived(
+    data.courses.map((c) => ({
+      ...c,
+      key: searchKey([c.title, c.subject, ...c.lessons.map((l) => l.title)].join(' '))
+    }))
   );
+  let term = $derived(searchKey(query));
+  let results = $derived(catalog.filter((c) => c.key.includes(term)));
   function showSearch() {
     query = '';
     search?.showModal();

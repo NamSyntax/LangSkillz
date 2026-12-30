@@ -1,6 +1,11 @@
 <script lang="ts">
   import type { PageProps } from './$types';
-  import { ArrowRight, Eye, EyeOff, LogOut, BookOpen, Mail } from '@lucide/svelte';
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import Eye from '@lucide/svelte/icons/eye';
+  import EyeOff from '@lucide/svelte/icons/eye-off';
+  import LogOut from '@lucide/svelte/icons/log-out';
+  import BookOpen from '@lucide/svelte/icons/book-open';
+  import Mail from '@lucide/svelte/icons/mail';
   import Companion from '../../lib/ui/Companion.svelte';
   let { data }: PageProps = $props();
   let signup = $state(false),

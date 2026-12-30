@@ -38,7 +38,8 @@ export const handle: Handle = async ({ event, resolve }) => {
     return auth.handler(new Request(request, { headers }));
   }
 
-  if (!event.route.id) return resolve(event);
+  if (!event.route.id || url.pathname === '/api/health') return resolve(event);
+  const accept = request.headers.get('accept') ?? '*/*';
   const session = await auth.api.getSession({ headers: request.headers });
   if (session) {
     const { id, name, email, isAnonymous } = session.user;
@@ -46,7 +47,7 @@ export const handle: Handle = async ({ event, resolve }) => {
   } else if (
     request.method === 'GET' &&
     !url.pathname.startsWith('/api/') &&
-    (event.isDataRequest || request.headers.get('accept')?.includes('text/html'))
+    (event.isDataRequest || accept.includes('text/html') || accept === '*/*')
   ) {
     event.locals.user = await createGuest(event);
   }

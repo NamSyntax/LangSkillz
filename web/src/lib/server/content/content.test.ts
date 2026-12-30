@@ -81,6 +81,10 @@ describe('Course authoring', () => {
     choice.solution.feedback = { missing: 'Invalid feedback' };
     expect(scenarioSchema.safeParse(sample).success).toBe(false);
     delete choice.solution.feedback;
+    // Language or programming lessons can ask specifically about capitalization.
+    choice.options[0].label = 'Monday';
+    choice.options[1].label = 'monday';
+    expect(scenarioSchema.safeParse(sample).success).toBe(true);
     choice.options[1].label = choice.options[0].label;
     expect(scenarioSchema.safeParse(sample).success).toBe(false);
   });

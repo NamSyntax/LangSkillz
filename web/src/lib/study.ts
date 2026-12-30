@@ -60,3 +60,14 @@ export function dateLabel(timestamp: string) {
     month: 'numeric'
   }).format(new Date(timestamp));
 }
+
+/** Let a Vietnamese learner find “Địa lý” with a plain keyboard. */
+export function searchKey(text: string) {
+  return text
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/\p{M}/gu, '')
+    .replaceAll('đ', 'd')
+    .replace(/\s+/g, ' ');
+}

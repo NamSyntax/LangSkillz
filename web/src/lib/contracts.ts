@@ -20,6 +20,7 @@ export type PracticeState = {
     skipped: boolean;
     /** What the learner submitted, restored after reload. */
     given?: string;
+    selectedIds?: string[];
     explanation: string;
     /** Omit answer until it's OK to show it. */
     answer?: string;
@@ -43,6 +44,7 @@ export type LessonProgress = {
   lastAt: string;
 };
 export type Mistake = {
+  recovery: 'review' | 'retry' | null;
   lessonId: string;
   prompt: string;
   /** Null when hidden during active assessment. */

@@ -1,18 +1,16 @@
 <script lang="ts">
   import { onMount, tick } from 'svelte';
-  import {
-    ArrowRight,
-    Check,
-    CheckCircle2,
-    X,
-    XCircle,
-    Lightbulb,
-    RotateCcw,
-    CalendarDays,
-    MoveRight,
-    Trophy,
-    Sparkles
-  } from '@lucide/svelte';
+  import ArrowRight from '@lucide/svelte/icons/arrow-right';
+  import Check from '@lucide/svelte/icons/check';
+  import CheckCircle2 from '@lucide/svelte/icons/circle-check';
+  import X from '@lucide/svelte/icons/x';
+  import XCircle from '@lucide/svelte/icons/circle-x';
+  import Lightbulb from '@lucide/svelte/icons/lightbulb';
+  import RotateCcw from '@lucide/svelte/icons/rotate-ccw';
+  import CalendarDays from '@lucide/svelte/icons/calendar-days';
+  import MoveRight from '@lucide/svelte/icons/move-right';
+  import Trophy from '@lucide/svelte/icons/trophy';
+  import Sparkles from '@lucide/svelte/icons/sparkles';
   import type { PageProps } from './$types';
   import type { PracticeState } from '../../../lib/contracts';
   import { dateLabel, lessonUrl } from '../../../lib/study';
@@ -146,10 +144,8 @@
       if (opt) select(opt.id);
     }
   }
-  function selectedOption(id: string, label: string) {
-    return (
-      selected.includes(id) || (!selected.length && feedback?.given?.split(' · ').includes(label))
-    );
+  function selectedOption(id: string) {
+    return feedback ? !!feedback.selectedIds?.includes(id) : selected.includes(id);
   }
 </script>
 
@@ -248,19 +244,18 @@
                   class={[
                     'option',
                     {
-                      selected: selectedOption(option.id, option.label),
-                      good: feedback?.correct && selectedOption(option.id, option.label),
-                      wrong:
-                        feedback && !feedback.correct && selectedOption(option.id, option.label)
+                      selected: selectedOption(option.id),
+                      good: feedback?.correct && selectedOption(option.id),
+                      wrong: feedback && !feedback.correct && selectedOption(option.id)
                     }
                   ]}
-                  aria-pressed={selectedOption(option.id, option.label)}
+                  aria-pressed={selectedOption(option.id)}
                   disabled={!!feedback || busy}
                   onclick={() => select(option.id)}
                 >
                   <span class="letter">{String.fromCharCode(65 + index)}</span>
                   <span>{option.label}</span>
-                  {#if selectedOption(option.id, option.label)}
+                  {#if selectedOption(option.id)}
                     {#if feedback && !feedback.correct}<XCircle size={21} />{:else}<CheckCircle2
                         size={21}
                       />{/if}

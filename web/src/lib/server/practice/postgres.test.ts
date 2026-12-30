@@ -125,7 +125,12 @@ describe.skipIf(!url)('Practice on PostgreSQL', () => {
     expect(first.feedback?.answer).toBeUndefined();
     const mistake = async () =>
       (await recentMistakes(db, user)).find((m) => m.lessonId === lessonId);
-    expect(await mistake()).toMatchObject({ given: '$30', answer: null, explanation: null });
+    expect(await mistake()).toMatchObject({
+      given: '$30',
+      answer: null,
+      explanation: null,
+      recovery: null
+    });
     const probe = await send(first, 'next');
     const feedback = await send(probe, 'skip');
     expect(feedback.feedback?.detail).toContain('120 USD');
@@ -138,7 +143,7 @@ describe.skipIf(!url)('Practice on PostgreSQL', () => {
       item: null,
       feedback: null
     });
-    expect(await mistake()).toMatchObject({ given: '$30', answer: '$120' });
+    expect(await mistake()).toMatchObject({ given: '$30', answer: '$120', recovery: 'retry' });
     expect(await open()).toEqual(done);
     const replay = await open('replay');
     expect(replay.item?.prompt).toBe('New prompt');
@@ -157,7 +162,7 @@ describe.skipIf(!url)('Practice on PostgreSQL', () => {
     const first = await send(await open(), ['j2']);
     const retry = await send(first, 'next');
     expect(retry.item?.key).toBe('bag');
-    await send(await send(retry, 60), 'next');
+    await send(await send(retry, 59), 'next');
     const { rows } = await pool.query(
       `SELECT
       (due_at AT TIME ZONE 'Asia/Ho_Chi_Minh') = ((submitted_at AT TIME ZONE 'Asia/Ho_Chi_Minh')::date + 7) AS scheduled
@@ -183,9 +188,14 @@ describe.skipIf(!url)('Practice on PostgreSQL', () => {
       total: 1,
       feedback: { correct: true, answer: '51 USD' }
     });
+    const pending = (await lessonProgress(db, user)).find((p) => p.lessonId === lessonId);
+    expect(pending).toMatchObject({ inProgress: true, reviewed: true, dueAt: null });
+    expect(await open()).toEqual(grade);
     const done = await send(grade, 'next');
     expect(done).toMatchObject({ stage: 'complete', dueAt: null });
     expect(await open('review')).toEqual(done);
+    const mistake = (await recentMistakes(db, user)).find((m) => m.lessonId === lessonId);
+    expect(mistake).toMatchObject({ recovery: 'review', given: '59 USD' });
     const row = (await lessonProgress(db, user)).find((p) => p.lessonId === lessonId);
     expect(row).toMatchObject({ completed: true, inProgress: false, reviewed: true, dueAt: null });
   });
